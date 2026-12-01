@@ -26,19 +26,19 @@ export default function Swimlane({
   onChangedTaskStatus,
 }: SwimlaneProps) {
   return (
-    <Card className="w-[20rem] shrink-0 bg-slate-100">
-      <CardHeader>
+    <Card className={`w-[20rem] shrink-0 ${status.secondaryColor}`}>
+      <CardHeader className="px-2">
         <CardTitle className="flex items-center gap-2">
           <StatusIcon status={status.name} />
-          {status.label}
+          <span className={status.textColor}>{status.label}</span>
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-2">
         {tasks.map((task) => (
           <TaskTicket
             key={task.id}
             task={task}
-            className="mb-2 shadow-md"
+            className={`mb-2 shadow-md ${status.decorationColor}`}
             onToggleCompleted={onToggleCompleted}
             onChangedStatus={onChangedTaskStatus}
           />

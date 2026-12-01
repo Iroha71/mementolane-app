@@ -1,3 +1,4 @@
+import { STATUSES } from "@/consts/constValues";
 import { Task } from "@/models/task.model";
 import {
   ArrowBigRight,
@@ -14,14 +15,34 @@ interface StatusIconProps {
 export default function StatusIcon({ status }: StatusIconProps) {
   switch (status) {
     case "planning":
-      return <NotebookPenIcon />;
+      return (
+        <NotebookPenIcon
+          className={STATUSES[0].textColor}
+        />
+      );
     case "thisweek":
-      return <ArrowBigRight />;
+      return (
+        <ArrowBigRight
+          className={STATUSES[1].textColor}
+        />
+      );
     case "wip":
-      return <HammerIcon />;
+      return (
+        <HammerIcon
+          className={STATUSES[2].textColor}
+        />
+      );
     case "reviewing":
-      return <SearchCheckIcon />;
+      return (
+        <SearchCheckIcon
+          className={STATUSES[3].textColor}
+        />
+      );
     case "delivering":
-      return <PackageIcon />;
+      return (
+        <PackageIcon
+          className={STATUSES[4].textColor}
+        />
+      );
   }
 }
