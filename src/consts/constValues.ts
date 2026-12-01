@@ -1,6 +1,6 @@
 import { Task } from "@/models/task.model";
 import {
-  ArrowBigRight,
+  ArrowBigRightIcon,
   HammerIcon,
   LucideIcon,
   NotebookPenIcon,
@@ -29,7 +29,7 @@ export const STATUSES: StatusGroup[] = [
   {
     name: "thisweek",
     label: "今週やること",
-    icon: ArrowBigRight,
+    icon: ArrowBigRightIcon,
     textColor: "text-rose-700",
     decorationColor: "shadow-rose-200 ring-rose-200",
     secondaryColor: "bg-rose-50",
