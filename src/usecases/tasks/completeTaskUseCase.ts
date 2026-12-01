@@ -16,22 +16,13 @@ export async function completeTaskUseCase(
   }
 
   try {
-    const targetTask = await repo.find(parsedInput.data.id);
-    if (targetTask === null)
-      throw new InternalError({ page: ["対象のタスクが見つかりません。"] });
-    const updatedTask = await repo.update(
-      targetTask.id,
-      targetTask.title,
-      targetTask.status,
-      targetTask.start_at,
-      targetTask.due_at,
+    const updatedTask = await repo.updateCompleted(
+      parsedInput.data.id,
       parsedInput.data.completed,
     );
 
     if (updatedTask === null) {
-      throw new InternalError({
-        page: ["タスク状態の更新に失敗しました。もう一度お試しください。"],
-      });
+      throw new InternalError({ page: ["対象のタスクが見つかりません。"] });
     }
   } catch (err) {
     if (err instanceof InternalError) throw err;

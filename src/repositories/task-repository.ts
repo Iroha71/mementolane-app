@@ -66,6 +66,29 @@ export class TaskRepository {
 
     return updatedTask[0] ?? null;
   }
+
+  async updateStatus(id: number, status: string): Promise<Task | null> {
+    const db = await getDb();
+    const updatedTask = await db.select<Task[]>(
+      "UPDATE tasks SET status = $1 WHERE id = $2 RETURNING *;",
+      [status, id],
+    );
+
+    return updatedTask[0] ?? null;
+  }
+
+  async updateCompleted(
+    id: number,
+    completed: Task["completed"],
+  ): Promise<Task | null> {
+    const db = await getDb();
+    const updatedTask = await db.select<Task[]>(
+      "UPDATE tasks SET completed = $1 WHERE id = $2 RETURNING *;",
+      [completed, id],
+    );
+
+    return updatedTask[0] ?? null;
+  }
 }
 
 export const taskRepository = new TaskRepository();
