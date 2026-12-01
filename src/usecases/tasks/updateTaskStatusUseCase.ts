@@ -21,17 +21,12 @@ export async function updateTaskStatusUseCase(
     });
 
   try {
-    const task = await repo.find(parsedId.data);
-    if (task === null)
-      throw new InternalError({ page: ["対象タスクが見つかりません。"] });
-
-    const updatedTask = await repo.update(
+    const updatedTask = await repo.updateStatus(
       parsedId.data,
-      task.title,
       parsedStatus.data,
-      task.start_at,
-      task.due_at,
     );
+    if (updatedTask === null)
+      throw new InternalError({ page: ["対象タスクが見つかりません。"] });
 
     return updatedTask;
   } catch (err) {
