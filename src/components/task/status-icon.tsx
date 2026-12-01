@@ -17,7 +17,7 @@ export default function StatusIcon({ status }: StatusIconProps) {
     case "planning":
       return (
         <NotebookPenIcon
-          className={STATUSES[0].textColor}
+          className={STATUSES.find((s) => s.name === "planning")?.textColor}
         />
       );
     case "thisweek":
