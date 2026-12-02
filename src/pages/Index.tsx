@@ -4,10 +4,18 @@ import { useTaskList } from "@/hooks/tasks/useTaskList";
 import ErrorAlert from "@/components/ErrorAlert";
 import { updateTaskStatusUseCase } from "@/usecases/tasks/updateTaskStatusUseCase";
 import { useUpdateTask } from "@/hooks/tasks/useUpdateTask";
+import PackageOpenModal from "@/components/task/package-open-modal";
+import { useState } from "react";
 
 export default function Index() {
+  const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
   const { tasks, isLoading, error, fetchTasks } = useTaskList();
-  const { toggleCompleted } = useUpdateTask({ onSuccess: fetchTasks });
+  const { toggleCompleted } = useUpdateTask({
+    onSuccess: () => {
+      fetchTasks();
+      showPackageAnimationDialog();
+    },
+  });
   const groupedTasks = Map.groupBy(tasks, (task) => task.status);
   const changeTaskStatus = async (taskId: number, status: string) => {
     try {
@@ -16,6 +24,10 @@ export default function Index() {
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const showPackageAnimationDialog = () => {
+    setIsPackageModalOpen(true);
   };
 
   return (
@@ -38,6 +50,10 @@ export default function Index() {
           </div>
         </>
       )}
+      <PackageOpenModal
+        open={isPackageModalOpen}
+        onOpenChange={setIsPackageModalOpen}
+      />
     </div>
   );
 }
