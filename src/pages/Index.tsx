@@ -11,9 +11,9 @@ export default function Index() {
   const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
   const { tasks, isLoading, error, fetchTasks } = useTaskList();
   const { toggleCompleted } = useUpdateTask({
-    onSuccess: () => {
+    onSuccess: (isCompleted) => {
       fetchTasks();
-      showPackageAnimationDialog();
+      if (isCompleted) showPackageAnimationDialog();
     },
   });
   const groupedTasks = Map.groupBy(tasks, (task) => task.status);
