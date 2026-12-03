@@ -5,7 +5,7 @@ export class TaskRepository {
   async getAll(isIncludeComplete: boolean): Promise<Task[]> {
     const sql = isIncludeComplete
       ? "SELECT * FROM tasks;"
-      : "SELECT * FROM tasks WHERE completed = 0;";
+      : "SELECT * FROM tasks WHERE completed = 0 ORDER BY due_at IS NULL, due_at ASC;";
     const db = await getDb();
 
     return await db.select<Task[]>(sql);
