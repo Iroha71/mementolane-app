@@ -5,7 +5,8 @@ import { updateTaskUseCase } from "@/usecases/tasks/updateTaskUseCase";
 import { useState } from "react";
 
 interface UpdateTaskOptions {
-  onSuccess?: () => void | Promise<void>;
+  // isCompleted: 更新後の完了状態（true: 完了、false: 未完了）
+  onSuccess?: (isCompleted: boolean) => void | Promise<void>;
 }
 
 export function useUpdateTask({ onSuccess }: UpdateTaskOptions) {
@@ -29,7 +30,7 @@ export function useUpdateTask({ onSuccess }: UpdateTaskOptions) {
       setError(undefined);
       const isCompleted = !task.completed;
       await completeTaskUseCase(task.id, isCompleted);
-      await onSuccess?.();
+      await onSuccess?.(isCompleted);
     } catch (err) {
       if (err instanceof InternalError) setError(err.errors);
     }
