@@ -9,6 +9,42 @@ export function formatWeekDay(date: string | Date): string {
   return `${mm}/${dd} (${WEEKDAYS[parsedDate.getDay()]})`;
 }
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** "YYYY-MM-DD" をローカル時刻の 0:00 の Date にする（new Date(str) は UTC 扱いのため使わない） */
+export function parseLocalDate(date: string): Date {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** from から to までの日数（同日 = 0、to が過去なら負）。夏時間の 23/25 時間日を丸めて吸収する */
+function diffInDays(from: Date, to: Date): number {
+  return Math.round((to.getTime() - from.getTime()) / MS_PER_DAY);
+}
+
+/** 今日が startAt 以後か（開始日当日も true） */
+export function isStarted(startAt: string, now = new Date()): boolean {
+  return startOfLocalDay(now) >= parseLocalDate(startAt);
+}
+
+/**
+ * startAt〜dueAt の期間を steps 分割したとき、今日が何番目の区間かを 0〜steps-1 で返す。
+ * 開始日が 0、期限日以降は steps-1。
+ */
+export function getProgressStep(
+  startAt: string,
+  dueAt: string,
+  steps: number,
+  now = new Date(),
+): number {
+  const start = parseLocalDate(startAt);
+  const total = diffInDays(start, parseLocalDate(dueAt));
+  if (total <= 0) return steps - 1;
+
+  const elapsed = diffInDays(start, startOfLocalDay(now));
+  return Math.min(Math.max(Math.floor((elapsed * steps) / total), 0), steps - 1);
+}
+
 /** 実績スロット1つあたりの分数 */
 const SLOT_MINUTES = 30;
 
