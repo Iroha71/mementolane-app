@@ -7,9 +7,21 @@ import {
   CardTitle,
 } from "../ui/card";
 import { CircleCheck, Hourglass } from "lucide-react";
-import { formatWeekDay } from "@/lib/date";
+import { formatWeekDay, getProgressStep, isStarted } from "@/lib/date";
 import { Link } from "react-router";
 import { STATUSES } from "@/consts/constValues";
+
+const PROGRESS_STEPS = 5;
+
+/** 開始済みなら、期間内の現在位置に ◆ を置いた「・・・・・」を返す */
+function buildProgressTrack(task: Task): string {
+  const track = Array<string>(PROGRESS_STEPS).fill("・");
+  if (!task.start_at || !task.due_at || !isStarted(task.start_at)) {
+    return track.join("");
+  }
+  track[getProgressStep(task.start_at, task.due_at, PROGRESS_STEPS)] = "◆";
+  return track.join("");
+}
 
 interface TaskTicketProps {
   task: Task;
@@ -50,7 +62,7 @@ export default function TaskTicket({
       <CardContent>
         <p className="flex items-center text-base">
           <Hourglass className="mr-2 size-4" />
-          {task.start_at ? formatWeekDay(task.start_at) : "---"} →{" "}
+          {task.start_at ? formatWeekDay(task.start_at) : "---"} {buildProgressTrack(task)}
           {task.due_at ? formatWeekDay(task.due_at) : "---"}
         </p>
         <hr className="my-2" />
