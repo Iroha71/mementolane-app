@@ -38,7 +38,12 @@ export default function Swimlane({
           <TaskTicket
             key={task.id}
             task={task}
-            className={`mb-2 shadow-md ${status.decorationColor}`}
+            className={`mb-2 shadow-md ${status.decorationColor} ${
+              task.parent_task_id !== null &&
+              tasks.some((t) => t.id === task.parent_task_id)
+                ? "ml-6"
+                : ""
+            }`}
             onToggleCompleted={onToggleCompleted}
             onChangedStatus={onChangedTaskStatus}
           />

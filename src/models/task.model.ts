@@ -12,6 +12,7 @@ export const taskModel = z.object({
   due_at: z.iso.date({ error: "日付はISO形式で入力してください" }).nullable(),
   completed: z.union([z.literal(0), z.literal(1)]),
   created_at: z.iso.date({ error: "日付はISO形式で入力してください" }),
+  parent_task_id: z.number().int().nullable(),
 });
 
 export type Task = z.infer<typeof taskModel>;

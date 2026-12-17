@@ -24,7 +24,11 @@ export default function TaskList({
         }}
       >
         {tasks.map((task) => (
-          <Field key={task.id} orientation="horizontal">
+          <Field
+            key={task.id}
+            orientation="horizontal"
+            className={task.parent_task_id !== null ? "pl-6" : undefined}
+          >
             <RadioGroupItem value={task.id} id={`radio-${task.id}`} />
             <FieldContent>
               <FieldLabel htmlFor={`radio-${task.id}`}>{task.title}</FieldLabel>

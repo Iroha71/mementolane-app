@@ -46,6 +46,12 @@ fn migrations() -> Vec<Migration> {
             sql: "CREATE INDEX idx_actuals_task_id ON actuals(task_id);",
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 4,
+            description: "tasksに親子関係を追加",
+            sql: "ALTER TABLE tasks ADD COLUMN parent_task_id INTEGER;",
+            kind: MigrationKind::Up,
+        }
     ]
 }
 

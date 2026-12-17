@@ -2,10 +2,24 @@ import { getDb } from "@/lib/db";
 import { Task } from "@/models/task.model";
 
 export class TaskRepository {
+  /**
+   * 親タスクを due_at 順に並べ、各親の直後にその子タスクを due_at 順で並べて取得する。
+   * 親が存在しない子タスクは親タスクとして扱う。
+   */
   async getAll(isIncludeComplete: boolean): Promise<Task[]> {
-    const sql = isIncludeComplete
-      ? "SELECT * FROM tasks ORDER BY due_at IS NULL, due_at ASC, id ASC;"
-      : "SELECT * FROM tasks WHERE completed = 0 ORDER BY due_at IS NULL, due_at ASC, id ASC;";
+    const where = isIncludeComplete ? "" : "WHERE t.completed = 0";
+    const sql = `
+      SELECT t.* FROM tasks t
+      LEFT JOIN tasks p ON t.parent_task_id = p.id
+      ${where}
+      ORDER BY
+        (CASE WHEN p.id IS NULL THEN t.due_at ELSE p.due_at END) IS NULL,
+        (CASE WHEN p.id IS NULL THEN t.due_at ELSE p.due_at END) ASC,
+        COALESCE(p.id, t.id) ASC,
+        p.id IS NOT NULL,
+        t.due_at IS NULL,
+        t.due_at ASC,
+        t.id ASC;`;
     const db = await getDb();
 
     return await db.select<Task[]>(sql);
@@ -40,11 +54,12 @@ export class TaskRepository {
     status: string,
     startAt: string | null,
     dueAt: string | null,
+    parentId: number | null,
   ): Promise<Task | null> {
     const db = await getDb();
     const createdTask = await db.select<Task[]>(
-      "INSERT INTO tasks (title, status, start_at, due_at) VALUES($1, $2, $3, $4) RETURNING *;",
-      [title, status, startAt, dueAt],
+      "INSERT INTO tasks (title, status, start_at, due_at, parent_task_id) VALUES($1, $2, $3, $4, $5) RETURNING *;",
+      [title, status, startAt, dueAt, parentId],
     );
 
     return createdTask[0] ?? null;
