@@ -25,6 +25,18 @@ export class TaskRepository {
     return await db.select<Task[]>(sql);
   }
 
+  async getParentTasks(isIncludeComplete: boolean): Promise<Task[]> {
+    const where = isIncludeComplete ? "" : "AND completed = 0";
+    const sql = `
+      SELECT * FROM tasks
+      WHERE parent_task_id IS NULL ${where};
+    `;
+
+    const db = await getDb();
+
+    return await db.select<Task[]>(sql);
+  }
+
   async find(id: number): Promise<Task | null> {
     const db = await getDb();
     const tasks = await db.select<Task[]>("SELECT * FROM tasks WHERE id = $1", [

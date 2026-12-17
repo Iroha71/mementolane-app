@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Field,
   FieldError,
@@ -15,7 +15,8 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { STATUSES } from "@/consts/constValues";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
-import { TaskInput, taskInputModel } from "@/models/task.model";
+import { Task, TaskInput, taskInputModel } from "@/models/task.model";
+import { getParentTasksUseCase } from "@/usecases/tasks/getParentTasksUseCase";
 
 interface TaskFormProps {
   /** 指定しなかった項目は空欄（状態は「planning」）で始まる。最初の描画でのみ読まれる */
@@ -61,9 +62,15 @@ export default function TaskForm({
       due_at: null,
       status: "planning",
       completed: 0,
+      parent_task_id: null,
       ...defaultValues,
     },
   });
+
+  const [parentTasks, setParentTasks] = useState<Task[]>([]);
+  const getParentTasks = async () => {
+    setParentTasks(await getParentTasksUseCase(false));
+  };
 
   return (
     <div className="w-full max-w-[30rem]">
@@ -141,6 +148,23 @@ export default function TaskForm({
                     .map((message) => ({ message }))}
                 />
               )}
+              <Field>
+                <FieldLabel>親タスク</FieldLabel>
+                <select
+                  onClick={getParentTasks}
+                  {...register("parent_task_id", {
+                    setValueAs: (value: string | number | null) =>
+                      value === "" || value === null ? null : Number(value),
+                  })}
+                >
+                  <option value="">なし</option>
+                  {parentTasks.map((parentTask) => (
+                    <option key={parentTask.id} value={parentTask.id}>
+                      {parentTask.title}
+                    </option>
+                  ))}
+                </select>
+              </Field>
               {actualTime !== undefined && (
                 <Field>
                   <FieldTitle>実績</FieldTitle>

@@ -18,6 +18,7 @@ export async function createTaskUseCase(
       parsedInput.data.status,
       parsedInput.data.start_at,
       parsedInput.data.due_at,
+      parsedInput.data.parent_task_id,
     );
     if (createdTask === null) {
       throw new InternalError({
